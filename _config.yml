@@ -59,6 +59,9 @@ parse:
 # Exclude patterns to prevent build issues
 exclude_patterns:
   - LESSON_RUNS.md
+  - AI_DESIGN_FIX_PROMPT.md
+  - TESTING_NOTES.md
+  - gpt_work_log.md
   - .nbexec-cache
   - .pytest_cache
   - .venv

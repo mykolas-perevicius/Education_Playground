@@ -30,6 +30,10 @@ plotly>=5.18.0
 
 # Development Tools
 pytest>=7.4.0
+pytest-cov>=5
+playwright
+beautifulsoup4
+jupyter-book<2
 black>=23.0.0
 ruff>=0.1.0
 

@@ -19,6 +19,12 @@ jobs:
       - run: python scripts/check_lessons.py
 
   practice:
+    strategy:
+      fail-fast: false
+      matrix:
+        browser: [chromium, webkit, firefox]
+    env:
+      PRACTICE_BROWSER: ${{ matrix.browser }}
     runs-on: ubuntu-latest
     timeout-minutes: 15
     steps:
@@ -28,7 +34,7 @@ jobs:
       - uses: actions/setup-python@v5
         with:
           python-version: '3.12'
-      - run: python -m pip install "jupyter-book<2" pytest playwright beautifulsoup4
-      - run: python -m playwright install --with-deps chromium
+      - run: python -m pip install "jupyter-book<2" pytest pytest-cov playwright beautifulsoup4
+      - run: python -m playwright install --with-deps ${{ matrix.browser }}
       - run: jupyter-book build .
       - run: python -m pytest -q tests/test_practice.py

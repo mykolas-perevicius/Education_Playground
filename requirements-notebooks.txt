@@ -9,3 +9,9 @@ imageio
 
 # Optional GPU extras (install manually when CUDA drivers available):
 # cupy-cuda11x
+
+# Book build and scripts/run_site_checks.sh
+jupyter-book<2
+pytest>=7.4
+pytest-cov>=5
+beautifulsoup4

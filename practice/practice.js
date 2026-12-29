@@ -7,31 +7,34 @@ let progress = {};
 let index = 0;
 let worker;
 let running = false;
+let generation = 0;
 let timer;
 let result;
 
 function storageWarning() {
   $('#storageNote').textContent = 'Storage unavailable. Export before leaving.';
 }
-try {
-  progress = JSON.parse(localStorage.getItem(key)) || {};
-} catch {
-  storageWarning();
+function readProgress() {
+  try {
+    return JSON.parse(localStorage.getItem(key)) || {};
+  } catch {
+    storageWarning();
+    return progress;
+  }
 }
+progress = readProgress();
+window.addEventListener('storage', event => {
+  if (event.key !== key && event.key !== null) return;
+  progress = readProgress();
+  updateProgress();
+});
 
 const number = i => String(i + 1).padStart(2, '0');
-exercises.forEach(({id, title}, i) => {
-  const link = document.createElement('a');
-  link.href = '#' + id;
-  link.id = id;
-  link.append(document.createElement('span'), title);
-  $('#list').append(link);
-  $('#choose').add(new Option(title, id));
-});
+buildPath();
 
 function updateProgress() {
   const completed = exercises.filter(e => progress[e.id] === 'complete').length;
-  $('#count').textContent = completed + ' of 10 done';
+  $('#count').textContent = completed + ' of ' + exercises.length + ' done';
   $('progress').value = completed;
   exercises.forEach(({id, title}, i) => {
     const done = progress[id] === 'complete';
@@ -46,11 +49,14 @@ function updateProgress() {
   });
   $('#answer').hidden = !progress[exercises[index].id];
   $('#locked').hidden = !$('#answer').hidden;
-  if (!$('#answer').hidden) $('#answer pre').textContent = exercises[index].solution;
+  $('#answer pre').textContent = $('#answer').hidden ? '' : exercises[index].solution;
+  if ($('#answer').hidden) $('#answer').open = false;
 }
 
 function save(state) {
   const id = exercises[index].id;
+  // Read again even when the other tab's storage event is still queued.
+  progress = readProgress();
   if (progress[id] !== 'complete') progress[id] = state;
   try {
     localStorage.setItem(key, JSON.stringify(progress));
@@ -68,7 +74,14 @@ function say(message, tone = '') {
 function lineNumbers() {
   const lines = $('#lines');
   lines.style.height = editor.clientHeight + 'px';
-  lines.textContent = editor.value.split('\n').map((_, i) => i + 1).join('\n');
+  const count = editor.value.split('\n').length;
+  const marked = result?.error ? Math.min(result.line, count) : 0;
+  lines.replaceChildren();
+  for (let n = 1; n <= count; n++) {
+    const label = document.createElement(n === marked ? 'mark' : 'span');
+    label.textContent = n;
+    lines.append(label, '\n');
+  }
   lines.scrollTop = editor.scrollTop;
 }
 new ResizeObserver(lineNumbers).observe(editor);
@@ -76,6 +89,9 @@ editor.onscroll = () => { $('#lines').scrollTop = editor.scrollTop; };
 
 function invalidate() {
   result = null;
+  editor.removeAttribute('aria-invalid');
+  editor.removeAttribute('aria-errormessage');
+  $('#errorLine').hidden = $('#plot').hidden = true;
   $('#output').hidden = true;
   $('#output').textContent = '';
   say('Press Run to see your output.');
@@ -83,15 +99,16 @@ function invalidate() {
 }
 
 function showExercise(focus = true) {
-  stop();
+  if (running) stop();
   const selected = exercises.findIndex(e => '#' + e.id === location.hash);
   index = Math.max(0, selected);
   const exercise = exercises[index];
-  const lesson = lessons[Math.floor(index / 2)];
+  const [track, lesson] = exercise.lesson.split('/');
+  showSet(index, exercise);
   $('#choose').value = exercise.id;
-  $('#step').textContent = 'Exercise ' + number(index) + ' / 10';
-  $('#lesson').href = '../easy/' + lesson + '.html#practice-' + exercise.id;
-  $('#lesson').textContent = '← Lesson ' + lesson.slice(0, 2);
+  $('#step').textContent = 'Exercise ' + number(index) + ' / ' + exercises.length;
+  $('#lesson').href = '../' + exercise.lesson + '.html#practice-' + exercise.id;
+  $('#lesson').textContent = '← ' + (track === 'easy' ? 'Easy ' : 'Medium ') + lesson.slice(0, 2);
   $('#title').textContent = exercise.title;
   document.title = exercise.title + ' · Python practice';
   $('#goal').textContent = exercise.goal;
@@ -100,7 +117,7 @@ function showExercise(focus = true) {
   $('#hint p').textContent = exercise.hint;
   $('#answer pre').textContent = '';
   $('#prev').disabled = index === 0;
-  $('#next').textContent = index === exercises.length - 1 ? 'First exercise ↑' : 'Next exercise →';
+
   updateProgress();
   invalidate();
   if (focus) {
@@ -143,8 +160,8 @@ $('#reset').onclick = () => {
 };
 
 function stop(message) {
-  if (!worker) return;
-  worker.terminate();
+  if (!running && !worker) return;
+  worker?.terminate();
   worker = null;
   finish();
   if (message) say(message, 'error');
@@ -166,15 +183,14 @@ function loadError() {
   stop('Python could not load. Check your connection and press Run again.');
 }
 
-$('#run').onclick = () => {
+$('#run').onclick = async () => {
   if (!editor.value.trim()) {
     say('Type some Python first. Open Hint if you need a starting point.');
     return;
   }
   invalidate();
   const cold = !worker;
-  worker ??= new Worker('worker.js');
-  const current = worker;
+  const runId = ++generation;
   running = true;
   $('#run').hidden = true;
   $('#stop').hidden = false;
@@ -182,12 +198,22 @@ $('#run').onclick = () => {
   $('#stop').focus({preventScroll:true});
   $('#engine').textContent = cold ? 'Loading Python…' : 'Starting…';
   say(cold ? 'Loading Python. The first run may take a moment.' : 'Starting…');
+  // Create the worker *after* the page is controlled so its first imports are cached.
+  if (cold) await Promise.race([prepared, new Promise(resolve => setTimeout(resolve, 5000))]);
+  if (!running || generation !== runId) return;
+  try {
+    worker ??= new Worker('worker.js');
+  } catch {
+    return loadError();
+  }
+  const current = worker;
   timer = setTimeout(loadError, 60000);
   current.onerror = () => { if (worker === current) loadError(); };
   current.onmessage = ({data}) => {
     if (!running || worker !== current) return;
     if (data.type === 'failure') return loadError();
     if (data.type === 'ready') {
+      offlineStatus();
       save('tried');
       $('#engine').textContent = 'Running…';
       say('Running. Press Stop to interrupt.');
@@ -197,12 +223,12 @@ $('#run').onclick = () => {
     }
     finish();
     result = data;
-    $('#output').hidden = Boolean(data.error);
+    $('#output').hidden = Boolean(data.error || (data.bars && !data.output));
     $('#output').textContent = data.output || '(no output)';
     if (data.error) {
-      say(data.error + (data.syntax ? ' Check the quotes, brackets, colons and indentation.' :
-        ' Look at that line and try again.'), 'error');
+      markError(data);
     } else {
+      drawChart(data.bars);
       say('Run finished. Press Check to review.');
     }
   };
@@ -211,11 +237,18 @@ $('#run').onclick = () => {
 
 $('#check').onclick = () => {
   if (!result) return say('Press Run first so I can check your latest code.');
-  if (result.error) return say(result.error + ' Fix this line and press Run again.', 'error');
+  if (result.error) return markError(result);
   const exercise = exercises[index];
-  const actual = result.output.trimEnd().split('\n');
+  const actual = result.output.replace(/\n+$/, '').split('\n');
+  if (exercise.id === 'chart') {
+    if (!exercise.rows.every((row, i) => result.bars?.[i] === row[1])) {
+      return say('Pass all three counts in Monday, Tuesday, Wednesday order to chart().', 'error');
+    }
+    save('complete');
+    return say('Correct! Chart complete. ' + $('#count').textContent + '.', 'good');
+  }
   const expected = exercise.expected.split('\n');
-  const mismatch = expected.findIndex((line, i) => line !== actual[i]);
+  const mismatch = expected.findIndex((line, i) => actual[i] === undefined || !matches(actual[i], line, exercise.id));
   if (mismatch >= 0) {
     const got = actual[mismatch] ? 'got “' + actual[mismatch].slice(0, 60) + '”' : 'nothing printed';
     say('Line ' + (mismatch + 1) + ': expected “' + expected[mismatch] + '”, ' + got + '. ' + exercise.advice, 'error');
@@ -249,7 +282,12 @@ $('dialog').onclose = event => {
   progress = {};
   drafts.clear();
   try { localStorage.removeItem(key); } catch { storageWarning(); }
+  stop();
   showExercise();
   say('Progress cleared. Press Run to start again.');
 };
 showExercise(false);
+if (standalone) {
+  $('#setup').hidden = false;
+  $('.layout').hidden = $('#placement').hidden = true;
+}

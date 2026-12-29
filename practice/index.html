@@ -1,5 +1,5 @@
 <!doctype html>
-<html lang="en">
+<html lang="en" data-built="no">
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width,initial-scale=1">
@@ -9,6 +9,8 @@
   <link rel="icon" href="bot.svg">
   <link rel="stylesheet" href="style.css">
   <script defer src="exercises.js"></script>
+  <script defer src="path.js"></script>
+  <script defer src="offline.js"></script>
   <script defer src="practice.js"></script>
 </head>
 <body>
@@ -21,14 +23,39 @@
   <div class="intro row">
     <div>
       <h1>Python practice</h1>
-      <p>Ten small challenges. Run Python right here in your browser.</p>
+      <p>Six short sets, from your first print to a chart.</p>
     </div>
     <img src="bot.svg" width="155" height="92" alt="">
   </div>
+  <div id="setup" hidden>To run this copy, open a terminal in the repository folder, run
+    <code>python scripts/serve_practice.py</code> and open the address it prints.</div>
+  <details id="placement">
+    <summary>Where should I start? · 3 questions</summary>
+    <form id="quiz">
+      <fieldset><legend>1. What does print(2 + 3 * 2) show?</legend>
+        <label><input type="radio" name="one" value="10" required> 10</label>
+        <label><input type="radio" name="one" value="8"> 8</label>
+        <label><input type="radio" name="one" value="?"> Not sure</label>
+      </fieldset>
+      <fieldset><legend>2. What is ["red", "blue"][0]?</legend>
+        <label><input type="radio" name="two" value="red" required> red</label>
+        <label><input type="radio" name="two" value="blue"> blue</label>
+        <label><input type="radio" name="two" value="?"> Not sure</label>
+      </fieldset>
+      <fieldset><legend>3. Which line sends a result back from a function?</legend>
+        <label><input type="radio" name="three" value="print" required> print(n)</label>
+        <label><input type="radio" name="three" value="return"> return n</label>
+        <label><input type="radio" name="three" value="?"> Not sure</label>
+      </fieldset>
+      <button class="primary">Find my set</button>
+      <p id="suggestion" aria-live="polite"></p>
+      <button type="button" id="jump" hidden></button>
+    </form>
+  </details>
   <div class="layout">
     <aside aria-label="Exercise progress">
       <div class="row"><strong>Exercises</strong><span id="count"></span></div>
-      <progress aria-label="Exercises complete" max="10" value="0"></progress>
+      <progress aria-label="Exercises complete" max="30" value="0"></progress>
       <nav aria-label="Exercises" id="list"></nav>
       <label class="mobile">Choose an exercise<select id="choose"></select></label>
       <div class="manage">
@@ -42,8 +69,13 @@
         <span id="step"></span>
         <a id="lesson"></a>
       </div>
+      <p id="setName"></p>
       <h2 id="title" tabindex="-1"></h2>
       <p id="goal"></p>
+      <table id="data" hidden>
+        <caption>Fictional library visits</caption>
+        <thead><tr><th>Day</th><th>Visits</th></tr></thead><tbody></tbody>
+      </table>
       <div class="workspace">
         <div class="bar row">
           <label for="editor"><span aria-hidden="true">&lt;/&gt;</span> Python</label>
@@ -53,15 +85,18 @@
           <pre id="lines" aria-hidden="true"></pre>
           <textarea id="editor" rows="6" spellcheck="false" autocapitalize="off" autocomplete="off" autocorrect="off" wrap="off" aria-describedby="goal"></textarea>
         </div>
+        <p id="offline" aria-live="polite">First Run downloads up to 14 MB for offline practice.</p>
         <div class="actions">
           <button id="run" class="primary"><span aria-hidden="true"></span> Run</button>
           <button id="stop" hidden>Stop</button>
           <button id="check"><span aria-hidden="true">✓</span> Check</button>
-          <span id="engine">Python loads on first Run</span>
+          <span id="engine"></span>
         </div>
         <div class="console">
           <h3>Output</h3>
           <pre id="output" tabindex="0" aria-live="polite" aria-label="Program output"></pre>
+          <figure id="plot" hidden><figcaption>Visits by day</figcaption><div></div></figure>
+          <button id="errorLine" hidden></button>
           <p role="status" aria-atomic="true" id="feedback"></p>
         </div>
       </div>
@@ -81,7 +116,7 @@
 </main>
 <dialog aria-labelledby="confirmTitle">
   <h2 id="confirmTitle">Clear your progress?</h2>
-  <p>This removes all attempts, completed exercises and edits for these ten exercises.</p>
+  <p>This removes all attempts, completed exercises and edits for all 30 exercises.</p>
   <form method="dialog" class="row">
     <button value="cancel" autofocus>Cancel</button>
     <button value="clear">Clear progress</button>
