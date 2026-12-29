@@ -1,0 +1,255 @@
+'use strict';
+const $ = selector => document.querySelector(selector);
+const editor = $('#editor');
+const key = 'python-practice-v1';
+const drafts = new Map();
+let progress = {};
+let index = 0;
+let worker;
+let running = false;
+let timer;
+let result;
+
+function storageWarning() {
+  $('#storageNote').textContent = 'Storage unavailable. Export before leaving.';
+}
+try {
+  progress = JSON.parse(localStorage.getItem(key)) || {};
+} catch {
+  storageWarning();
+}
+
+const number = i => String(i + 1).padStart(2, '0');
+exercises.forEach(({id, title}, i) => {
+  const link = document.createElement('a');
+  link.href = '#' + id;
+  link.id = id;
+  link.append(document.createElement('span'), title);
+  $('#list').append(link);
+  $('#choose').add(new Option(title, id));
+});
+
+function updateProgress() {
+  const completed = exercises.filter(e => progress[e.id] === 'complete').length;
+  $('#count').textContent = completed + ' of 10 done';
+  $('progress').value = completed;
+  exercises.forEach(({id, title}, i) => {
+    const done = progress[id] === 'complete';
+    const link = $('#' + id);
+    const label = number(i) + '  ' + title + (done ? ' (complete)' : '');
+    link.setAttribute('aria-label', label);
+    link.firstChild.textContent = done ? '✓' : number(i);
+    link.firstChild.classList.toggle('done', done);
+    if (i === index) link.setAttribute('aria-current', 'step');
+    else link.removeAttribute('aria-current');
+    $('#choose').options[i].textContent = label;
+  });
+  $('#answer').hidden = !progress[exercises[index].id];
+  $('#locked').hidden = !$('#answer').hidden;
+  if (!$('#answer').hidden) $('#answer pre').textContent = exercises[index].solution;
+}
+
+function save(state) {
+  const id = exercises[index].id;
+  if (progress[id] !== 'complete') progress[id] = state;
+  try {
+    localStorage.setItem(key, JSON.stringify(progress));
+  } catch {
+    storageWarning();
+  }
+  updateProgress();
+}
+
+function say(message, tone = '') {
+  $('#feedback').className = tone;
+  $('#feedback').textContent = message;
+}
+
+function lineNumbers() {
+  const lines = $('#lines');
+  lines.style.height = editor.clientHeight + 'px';
+  lines.textContent = editor.value.split('\n').map((_, i) => i + 1).join('\n');
+  lines.scrollTop = editor.scrollTop;
+}
+new ResizeObserver(lineNumbers).observe(editor);
+editor.onscroll = () => { $('#lines').scrollTop = editor.scrollTop; };
+
+function invalidate() {
+  result = null;
+  $('#output').hidden = true;
+  $('#output').textContent = '';
+  say('Press Run to see your output.');
+  lineNumbers();
+}
+
+function showExercise(focus = true) {
+  stop();
+  const selected = exercises.findIndex(e => '#' + e.id === location.hash);
+  index = Math.max(0, selected);
+  const exercise = exercises[index];
+  const lesson = lessons[Math.floor(index / 2)];
+  $('#choose').value = exercise.id;
+  $('#step').textContent = 'Exercise ' + number(index) + ' / 10';
+  $('#lesson').href = '../easy/' + lesson + '.html#practice-' + exercise.id;
+  $('#lesson').textContent = '← Lesson ' + lesson.slice(0, 2);
+  $('#title').textContent = exercise.title;
+  document.title = exercise.title + ' · Python practice';
+  $('#goal').textContent = exercise.goal;
+  editor.value = drafts.get(exercise.id) ?? exercise.starter;
+  $('#hint').open = $('#answer').open = false;
+  $('#hint p').textContent = exercise.hint;
+  $('#answer pre').textContent = '';
+  $('#prev').disabled = index === 0;
+  $('#next').textContent = index === exercises.length - 1 ? 'First exercise ↑' : 'Next exercise →';
+  updateProgress();
+  invalidate();
+  if (focus) {
+    $('#title').focus({preventScroll:true});
+    $('section').scrollIntoView({block:'nearest'});
+  }
+}
+
+function navigate(i) {
+  history.pushState(null, '', '#' + exercises[i].id);
+  showExercise();
+}
+$('.skip').onclick = event => {
+  event.preventDefault();
+  editor.focus();
+};
+$('#list').onclick = event => {
+  const link = event.target.closest('a');
+  if (!link || event.ctrlKey || event.metaKey || event.shiftKey) return;
+  event.preventDefault();
+  navigate(exercises.findIndex(e => e.id === link.id));
+};
+$('#choose').onchange = event => navigate(event.target.selectedIndex);
+$('#prev').onclick = () => navigate(index - 1);
+$('#next').onclick = () => navigate((index + 1) % exercises.length);
+window.onhashchange = () => {
+  if (location.hash !== '#editor') showExercise();
+};
+editor.oninput = () => {
+  if (running) stop();
+  drafts.set(exercises[index].id, editor.value);
+  invalidate();
+};
+$('#reset').onclick = () => {
+  stop();
+  drafts.delete(exercises[index].id);
+  editor.value = exercises[index].starter;
+  invalidate();
+  editor.focus();
+};
+
+function stop(message) {
+  if (!worker) return;
+  worker.terminate();
+  worker = null;
+  finish();
+  if (message) say(message, 'error');
+}
+
+function finish() {
+  running = false;
+  clearTimeout(timer);
+  const focused = document.activeElement === $('#stop');
+  $('#stop').hidden = true;
+  $('#run').hidden = false;
+  $('#check').disabled = false;
+  $('#engine').textContent = 'Python in your browser';
+  if (focused) $('#run').focus({preventScroll:true});
+}
+$('#stop').onclick = () => stop('Stopped. Check that your loop has a way to end, then run again.');
+
+function loadError() {
+  stop('Python could not load. Check your connection and press Run again.');
+}
+
+$('#run').onclick = () => {
+  if (!editor.value.trim()) {
+    say('Type some Python first. Open Hint if you need a starting point.');
+    return;
+  }
+  invalidate();
+  const cold = !worker;
+  worker ??= new Worker('worker.js');
+  const current = worker;
+  running = true;
+  $('#run').hidden = true;
+  $('#stop').hidden = false;
+  $('#check').disabled = true;
+  $('#stop').focus({preventScroll:true});
+  $('#engine').textContent = cold ? 'Loading Python…' : 'Starting…';
+  say(cold ? 'Loading Python. The first run may take a moment.' : 'Starting…');
+  timer = setTimeout(loadError, 60000);
+  current.onerror = () => { if (worker === current) loadError(); };
+  current.onmessage = ({data}) => {
+    if (!running || worker !== current) return;
+    if (data.type === 'failure') return loadError();
+    if (data.type === 'ready') {
+      save('tried');
+      $('#engine').textContent = 'Running…';
+      say('Running. Press Stop to interrupt.');
+      clearTimeout(timer);
+      timer = setTimeout(() => stop('Stopped after 5 seconds. Does your loop have a way to end?'), 5000);
+      return;
+    }
+    finish();
+    result = data;
+    $('#output').hidden = Boolean(data.error);
+    $('#output').textContent = data.output || '(no output)';
+    if (data.error) {
+      say(data.error + (data.syntax ? ' Check the quotes, brackets, colons and indentation.' :
+        ' Look at that line and try again.'), 'error');
+    } else {
+      say('Run finished. Press Check to review.');
+    }
+  };
+  current.postMessage({code:editor.value, tests:exercises[index].tests});
+};
+
+$('#check').onclick = () => {
+  if (!result) return say('Press Run first so I can check your latest code.');
+  if (result.error) return say(result.error + ' Fix this line and press Run again.', 'error');
+  const exercise = exercises[index];
+  const actual = result.output.trimEnd().split('\n');
+  const expected = exercise.expected.split('\n');
+  const mismatch = expected.findIndex((line, i) => line !== actual[i]);
+  if (mismatch >= 0) {
+    const got = actual[mismatch] ? 'got “' + actual[mismatch].slice(0, 60) + '”' : 'nothing printed';
+    say('Line ' + (mismatch + 1) + ': expected “' + expected[mismatch] + '”, ' + got + '. ' + exercise.advice, 'error');
+  } else if (actual.length > expected.length) {
+    say('The answers match! Remove the extra output after line ' + expected.length + '.', 'error');
+  } else if (result.issue) {
+    say(result.issue, 'error');
+  } else {
+    save('complete');
+    say('Correct! ' + exercise.title + ' complete. ' + $('#count').textContent + '.', 'good');
+  }
+};
+
+$('#theme').onclick = () => {
+  const light = document.documentElement.classList.toggle('light');
+  $('#theme').textContent = light ? 'Dark mode' : 'Light mode';
+};
+$('#download').onclick = () => {
+  const link = document.createElement('a');
+  link.href = URL.createObjectURL(new Blob([JSON.stringify(progress, null, 2)], {type:'application/json'}));
+  link.download = 'python-progress.json';
+  link.click();
+  setTimeout(() => URL.revokeObjectURL(link.href), 1000);
+};
+$('#clear').onclick = () => {
+  $('dialog').returnValue = 'cancel';
+  $('dialog').showModal();
+};
+$('dialog').onclose = event => {
+  if (event.target.returnValue !== 'clear') return;
+  progress = {};
+  drafts.clear();
+  try { localStorage.removeItem(key); } catch { storageWarning(); }
+  showExercise();
+  say('Progress cleared. Press Run to start again.');
+};
+showExercise(false);

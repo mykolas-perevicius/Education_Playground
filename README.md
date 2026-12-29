@@ -32,6 +32,8 @@ A comprehensive, self-paced learning platform covering **Python**, **AI/ML**, **
 
 Or jump straight in:
 
+<a href="practice/index.html">Practice Python in your browser — 10 short exercises, no installation needed</a>
+
 <div align="center">
 
 ### 🌟 **Complete Beginner?**

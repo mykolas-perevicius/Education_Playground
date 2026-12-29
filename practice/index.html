@@ -1,0 +1,91 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1">
+  <meta name="referrer" content="no-referrer">
+  <meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'unsafe-eval'; object-src 'none'; base-uri 'none'">
+  <title>Python practice · Education Playground</title>
+  <link rel="icon" href="bot.svg">
+  <link rel="stylesheet" href="style.css">
+  <script defer src="exercises.js"></script>
+  <script defer src="practice.js"></script>
+</head>
+<body>
+<a class="skip" href="#editor">Skip to code editor</a>
+<header><div class="wrap row">
+  <a class="brand" href="../README.html"><span aria-hidden="true">&gt;_</span> Education Playground</a>
+  <button id="theme" class="quiet">Light mode</button>
+</div></header>
+<main class="wrap">
+  <div class="intro row">
+    <div>
+      <h1>Python practice</h1>
+      <p>Ten small challenges. Run Python right here in your browser.</p>
+    </div>
+    <img src="bot.svg" width="155" height="92" alt="">
+  </div>
+  <div class="layout">
+    <aside aria-label="Exercise progress">
+      <div class="row"><strong>Exercises</strong><span id="count"></span></div>
+      <progress aria-label="Exercises complete" max="10" value="0"></progress>
+      <nav aria-label="Exercises" id="list"></nav>
+      <label class="mobile">Choose an exercise<select id="choose"></select></label>
+      <div class="manage">
+        <p id="storageNote">Progress stays in this browser.</p>
+        <button id="download">Export</button>
+        <button id="clear">Clear</button>
+      </div>
+    </aside>
+    <section aria-labelledby="title">
+      <div class="row">
+        <span id="step"></span>
+        <a id="lesson"></a>
+      </div>
+      <h2 id="title" tabindex="-1"></h2>
+      <p id="goal"></p>
+      <div class="workspace">
+        <div class="bar row">
+          <label for="editor"><span aria-hidden="true">&lt;/&gt;</span> Python</label>
+          <button id="reset">Reset code</button>
+        </div>
+        <div class="source">
+          <pre id="lines" aria-hidden="true"></pre>
+          <textarea id="editor" rows="6" spellcheck="false" autocapitalize="off" autocomplete="off" autocorrect="off" wrap="off" aria-describedby="goal"></textarea>
+        </div>
+        <div class="actions">
+          <button id="run" class="primary"><span aria-hidden="true"></span> Run</button>
+          <button id="stop" hidden>Stop</button>
+          <button id="check"><span aria-hidden="true">✓</span> Check</button>
+          <span id="engine">Python loads on first Run</span>
+        </div>
+        <div class="console">
+          <h3>Output</h3>
+          <pre id="output" tabindex="0" aria-live="polite" aria-label="Program output"></pre>
+          <p role="status" aria-atomic="true" id="feedback"></p>
+        </div>
+      </div>
+      <div class="help">
+        <details id="hint"><summary>Hint</summary><p></p></details>
+        <details id="answer" hidden><summary>Solution</summary><pre tabindex="0"></pre></details>
+        <span id="locked">Try Run to unlock the solution</span>
+      </div>
+      <div class="row paging">
+        <button id="prev">← Previous</button>
+        <button id="next">Next exercise →</button>
+      </div>
+    </section>
+  </div>
+  <p id="privacy">No account or tracking. Only attempts and completed exercises are saved here. Your code stays in this tab. Powered by Pyodide.</p>
+  <noscript>Enable JavaScript to run these exercises.</noscript>
+</main>
+<dialog aria-labelledby="confirmTitle">
+  <h2 id="confirmTitle">Clear your progress?</h2>
+  <p>This removes all attempts, completed exercises and edits for these ten exercises.</p>
+  <form method="dialog" class="row">
+    <button value="cancel" autofocus>Cancel</button>
+    <button value="clear">Clear progress</button>
+  </form>
+</dialog>
+</body>
+</html>

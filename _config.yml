@@ -17,10 +17,13 @@ html:
   baseurl: "https://mykolas-perevicius.github.io/Education_Playground/playground/"
 
 sphinx:
+  local_extensions:
+    practice_assets: scripts
   recursive_update: true
   config:
     # Book 1 loads Thebe twice. Use Colab for execution and omit the unused Thebe extension.
     extensions:
+      - practice_assets
       - sphinx_togglebutton
       - sphinx_copybutton
       - myst_nb
