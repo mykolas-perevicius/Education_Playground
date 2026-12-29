@@ -46,3 +46,6 @@ num_list2 = [-20, 15, -27, -11]
 # Find the sum of num_list2 and store it in the variable "sum2". Then print the sum in the format,
 # "The sum is ___". Then using f shorthand, return the value of the absolute value of "sum2" and
 # print in the format, "The absolute value of sum2 is ___".
+
+if __name__ == "__main__":
+    print("Practice: open this file in your editor, complete each TODO and run it again.")

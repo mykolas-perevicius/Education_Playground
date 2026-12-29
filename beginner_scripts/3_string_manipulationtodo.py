@@ -30,3 +30,6 @@ classic = "thE GREat GatSBy"
 # "phrase" and print it to check your output.
 
 listy = ["This", "shouldn't be", "a list."]
+
+if __name__ == "__main__":
+    print("Practice: open this file in your editor, complete each TODO and run it again.")

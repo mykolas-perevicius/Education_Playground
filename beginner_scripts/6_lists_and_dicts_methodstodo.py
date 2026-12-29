@@ -56,3 +56,6 @@ automobile_attributes = ['color', 'engine', 'door count']
 # format "dict[key]".
 
 # Finally, print the output of "car_make" to access that value. (Ex: print(dict_name[var_with_key]))
+
+if __name__ == "__main__":
+    print("Practice: open this file in your editor, complete each TODO and run it again.")

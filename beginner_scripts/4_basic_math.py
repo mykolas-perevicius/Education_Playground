@@ -60,7 +60,11 @@ print(f"we expect eq1 to equal 5. Python gives us {int(eq3)}")
 # For example, the corporate tax rate is fixed at 20%. That would be an example of a constant.
 # You might also notice for company_profit, we use the int() function to convert the user input
 # (a string) to an integer.
-company_profit = int(input("How much money did your company make this year?: "))
+try:
+    company_profit = int(input("How much money did your company make this year?: "))
+except (EOFError, ValueError):
+    print("Run this in a terminal and enter a whole number, such as 50000.")
+    raise SystemExit(0)
 CORPORATE_TAX_RATE = .20
 
 # IMPORTANT:

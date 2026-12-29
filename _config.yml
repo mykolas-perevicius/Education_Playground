@@ -14,15 +14,23 @@ repository:
 html:
   use_repository_button: true
   use_issues_button: true
-  baseurl: "https://mykolas-perevicius.github.io/Education_Playground/"
-  extra_footer: |
-    <script src="_static/js/onboarding.js"></script>
-    <script src="_static/js/mobile-nav.js"></script>
-  extra_css:
-    - _static/css/custom.css
+  baseurl: "https://mykolas-perevicius.github.io/Education_Playground/playground/"
 
 sphinx:
+  recursive_update: true
   config:
+    # Book 1 loads Thebe twice. Use Colab for execution and omit the unused Thebe extension.
+    extensions:
+      - sphinx_togglebutton
+      - sphinx_copybutton
+      - myst_nb
+      - jupyter_book
+      - sphinx_comments
+      - sphinx_external_toc
+      - sphinx.ext.intersphinx
+      - sphinx_design
+      - sphinx_book_theme
+    myst_heading_anchors: 4
     html_theme_options:
       navigation_depth: 4
       show_toc_level: 2
@@ -33,7 +41,6 @@ sphinx:
       navigation_with_keys: true
       # Content width settings
       article_header_start: []
-      article_header_end: []
       primary_sidebar_end: []
 
 launch_buttons:
@@ -48,6 +55,10 @@ parse:
 
 # Exclude patterns to prevent build issues
 exclude_patterns:
+  - LESSON_RUNS.md
+  - .nbexec-cache
+  - .pytest_cache
+  - .venv
   - codebridge-landing/node_modules
   - "*.pyc"
   - ".DS_Store"

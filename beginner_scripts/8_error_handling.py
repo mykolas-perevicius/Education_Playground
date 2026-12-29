@@ -12,8 +12,11 @@ Common errors you will/may have already encounter(ed).
 # to the message in the terminal, as it tells you where Python thinks there is an error. 
 
 # ZeroDivisionError: division by zero
-number = 10 * (1/0) # FIXME: Comment out this line once this error has been demo'd.
-print(number)
+try:
+    number = 10 * (1/0) # FIXME
+    print(number)
+except ZeroDivisionError as error:
+    print("ZeroDivisionError:", error, "Check the number example above.")
 
 ####################################################################################################
 
@@ -24,8 +27,11 @@ print(number)
 # where the problem is and gives hints as to what's wrong.
 
 # NameError: name 'spam' is not defined
-equation = 4 + spam * 3 # FIXME: Comment out this line once this error has been demo'd.
-print(equation)
+try:
+    equation = 4 + spam * 3 # FIXME
+    print(equation)
+except NameError as error:
+    print("NameError:", error, "Check the equation example above.")
 
 ####################################################################################################
 
@@ -36,7 +42,10 @@ print(equation)
 # this error.
 
 # TypeError: Can't convert 'int' object to str implicitly
-twotwo = '2' + 2 # FIXME: Comment out this line once this error has been demo'd.
-print(twotwo)
+try:
+    twotwo = '2' + 2 # FIXME
+    print(twotwo)
+except TypeError as error:
+    print("TypeError:", error, "Check the twotwo example above.")
 
 # TODO: Complete TODO 8 (5 minutes for students, 2 minute demo)

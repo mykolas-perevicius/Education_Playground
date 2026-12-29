@@ -57,3 +57,6 @@ temperature_forecast = {
 
 for day in temperature_forecast:
   print(f"On {day} it will be {temperature_forecast[day]}")
+
+if __name__ == "__main__":
+    print("Practice: open this file in your editor, complete each TODO and run it again.")

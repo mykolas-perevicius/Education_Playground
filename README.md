@@ -23,8 +23,6 @@ A comprehensive, self-paced learning platform covering **Python**, **AI/ML**, **
 - **[VERSION_HISTORY.md](VERSION_HISTORY.md)** - Full version history from v1.0 to v3.0
 - **[CHANGELOG.md](CHANGELOG.md)** - Detailed changelog with technical implementation details
 - **[DESIGN_ITERATIONS.md](DESIGN_ITERATIONS.md)** - Visual design evolution and design system
-- **[ARCHITECTURE.md](ARCHITECTURE.md)** - System architecture and technical decisions
-- **[QUICK_START.md](QUICK_START.md)** - Daily operations and deployment guide
 
 ---
 
