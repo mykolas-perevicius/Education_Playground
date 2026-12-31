@@ -135,7 +135,12 @@ def test_sql_two_tabs(phone):
     page.reload()
     expect(page.locator("#count")).to_have_text("2 of 20 done")
     page.locator("#clear").tap()
+    page.get_by_role("button", name="Cancel").tap()
+    expect(page.locator("#count")).to_have_text("2 of 20 done")
+    page.locator("#clear").tap()
     page.get_by_role("button", name="Clear progress").tap()
+    page.reload()
+    expect(page.locator("#count")).to_have_text("0 of 20 done")
     expect(other.locator("#count")).to_have_text("0 of 20 done")
 
 

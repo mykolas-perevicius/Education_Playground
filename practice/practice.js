@@ -287,12 +287,12 @@ $('#download').onclick = () => {
   link.click();
   setTimeout(() => URL.revokeObjectURL(link.href), 1000);
 };
-$('#clear').onclick = () => {
-  $('dialog').returnValue = 'cancel';
-  $('dialog').showModal();
-};
-$('dialog').onclose = event => {
-  if (event.target.returnValue !== 'clear') return;
+$('#clear').onclick = () => $('dialog').showModal();
+$('dialog form').onsubmit = event => {
+  // The close event is queued and can be lost on immediate reload.
+  if (event.submitter?.value !== 'clear') return;
+  event.preventDefault();
+  $('dialog').close();
   progress = {};
   drafts.clear();
   try { localStorage.removeItem(key); } catch { storageWarning(); }
