@@ -1,0 +1,3 @@
+[submodule "codebridge-landing"]
+	path = codebridge-landing
+	url = https://github.com/mykolas-perevicius/codebridge-landing.git

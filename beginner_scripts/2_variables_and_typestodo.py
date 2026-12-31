@@ -57,3 +57,6 @@ Using variables and types
 # We can change types in Python when appropriate, and we learned one way to do so with str()
 
 # Good job, everyone! First todo down 💪🏾
+
+if __name__ == "__main__":
+    print("Practice: open this file in your editor, complete each TODO and run it again.")

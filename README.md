@@ -23,8 +23,6 @@ A comprehensive, self-paced learning platform covering **Python**, **AI/ML**, **
 - **[VERSION_HISTORY.md](VERSION_HISTORY.md)** - Full version history from v1.0 to v3.0
 - **[CHANGELOG.md](CHANGELOG.md)** - Detailed changelog with technical implementation details
 - **[DESIGN_ITERATIONS.md](DESIGN_ITERATIONS.md)** - Visual design evolution and design system
-- **[ARCHITECTURE.md](ARCHITECTURE.md)** - System architecture and technical decisions
-- **[QUICK_START.md](QUICK_START.md)** - Daily operations and deployment guide
 
 ---
 
@@ -33,6 +31,10 @@ A comprehensive, self-paced learning platform covering **Python**, **AI/ML**, **
 **New here? An interactive guide will help you find your path when you visit the site!**
 
 Or jump straight in:
+
+<a href="practice/index.html">Practice Python in your browser — 30 short exercises, no installation needed</a>
+
+<a href="practice/index.html?path=sql">SQL from zero — 20 exercises in a bike repair shop</a>
 
 <div align="center">
 
@@ -58,7 +60,7 @@ Or jump straight in:
 ## ✨ Why Education Playground?
 
 - ✅ **No Setup Required** — Start learning in your browser with Google Colab
-- ✅ **Complete Curriculum** — 40+ interactive notebooks covering beginner to expert
+- ✅ **Complete Curriculum** — Interactive notebooks covering beginner to expert
 - ✅ **Self-Paced** — Learn at your own speed with clear progress tracking
 - ✅ **Real Projects** — Build actual applications, not just exercises
 - ✅ **Free Forever** — Open source and accessible to everyone
@@ -155,7 +157,6 @@ The curriculum is organized into **difficulty levels** (Beginner Scripts, Easy, 
 - Time estimates for each section
 - Instructor-friendly format
 
-**Total Time:** 3-5 hours for complete beginners
 
 **After completing:** Progress to Easy Level notebooks or take the Calibration Test!
 
@@ -370,7 +371,6 @@ Each level contains **three parallel tracks** that can be completed in any order
 - **539KB total content** (was 370KB, +169KB of new material)
 - **Average 49KB per notebook** (vs 14KB originally)
 - **All notebooks enhanced** to production quality
-- **50+ hours of learning material**
 
 ---
 
@@ -609,39 +609,9 @@ If you have questions or need help:
 
 ## Project Statistics
 
-### Content Overview
-- **Total Notebooks**: 40+ interactive Jupyter notebooks
-- **Total Content**: 2MB+ of educational material
-- **Code Examples**: 1,000+ working code samples
-- **Exercises**: 200+ hands-on exercises with solutions
-- **Quizzes**: 100+ self-check questions
-- **Learning Hours**: 200-300 hours of comprehensive material
+The book links to **39 notebooks** and offers **30 Python exercises** and **20 SQL exercises**.
 
-### Track Breakdown
-| Track | Notebooks | Size | Key Topics |
-|-------|-----------|------|------------|
-| **Beginner Scripts** | 10 | 50KB | Python fundamentals |
-| **Easy Level** | 5 | 200KB | Intro to programming & AI |
-| **Medium Level** | 6 | 260KB | Intermediate Python & ML |
-| **Hard Level** | 11 | 539KB | Advanced topics + GPU computing |
-| **Developer Tools** | 10 | 350KB | Professional dev skills |
-
-### Recent Enhancements (2025)
-- ✅ **Hard notebooks 01-07**: Expanded from 14KB to 54KB average (3.8x growth)
-- ✅ **Notebook 04 (Deep Learning)**: 13KB → 56K (4.3x expansion)
-- ✅ **Notebook 05 (ML/NLP)**: 14KB → 48KB (3.4x expansion)
-- ✅ **Notebook 06 (Systems)**: 19KB → 55KB (2.9x expansion)
-- ✅ **Notebook 07 (Projects)**: 15KB → 87KB (5.8x expansion!)
-- ✅ **NEW Notebook 10**: Performance Computing (40KB)
-- ✅ **NEW Notebook 11**: CUDA & GPU Programming (38KB)
-- **Total enhancement**: +200KB of production-quality content
-
-### Quality Improvements
-- **Before**: Basic examples, minimal exercises
-- **After**: Production code, comprehensive exercises, quizzes, pro tips
-- **Code Quality**: Professional-grade with detailed comments
-- **Real-World Focus**: Industry-applicable examples
-- **Testing**: All code validated and tested
+Run `python scripts/count_content.py` to count the notebooks in the table of contents and the exercises on the practice page.
 
 ## 💬 Need Help?
 

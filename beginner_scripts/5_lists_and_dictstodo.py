@@ -66,3 +66,6 @@ classes = [
         'classTime': ['1:00 PM', '2:45 PM']
     }
 ]
+
+if __name__ == "__main__":
+    print("Practice: open this file in your editor, complete each TODO and run it again.")

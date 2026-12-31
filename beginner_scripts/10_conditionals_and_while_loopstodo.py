@@ -41,3 +41,6 @@ var = 7
 
 # Important:
 # For the purpose of this exercise please input only POSITIVE integers.
+
+if __name__ == "__main__":
+    print("Practice: open this file in your editor, complete each TODO and run it again.")

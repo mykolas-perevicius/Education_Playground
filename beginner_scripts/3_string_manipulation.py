@@ -6,9 +6,17 @@ This is an introduction to string manipulation in Python
 
 # With the input function, you can get input from users.
 # Lets set the user inputs equal to variables, then use them appropriately.
-first_name = input("What is your first name?: ")
-last_name = input("What is your last name?: ")
-age = input("What is your age?: ") # FIXME: Teacher, use type conversion after getting an error.
+def ask(prompt=""):
+    try:
+        return input(prompt)
+    except EOFError:
+        print("Run this script in a terminal and enter fictional answers at each prompt.")
+        raise SystemExit(0)
+
+
+first_name = ask("What is your first name?: ")
+last_name = ask("What is your last name?: ")
+age = ask("What is your age?: ") # FIXME: Teacher, use type conversion after getting an error.
 
 # As you can see below, inputs automatically set a user input to a string.
 print(f"The variable age has a type of {type(age)}.")
@@ -20,7 +28,7 @@ print(statement)
 # Additionally, if you want a user to enter an input on a blank line you can use an empty input
 # function.
 print("Enter the name of your favorite movie on the next line:")
-movie = input()
+movie = ask()
 print(f"Your favorite movie is {movie}.")
 
 # TODO: Section 1 of TODO 3 (2 minutes for students, 1 minute demo)
@@ -60,8 +68,8 @@ print("Here is the number as a float: %.2f" %integer_number)
 
 # The cleaner way to do the above is by using the format function. The .format() function lets us
 # concatenate elements within a string through positional formating.
-first_name = input("What is your first name?: ")
-last_name = input("What is your last name?: ")
+first_name = ask("What is your first name?: ")
+last_name = ask("What is your last name?: ")
 print("My name is {} {}.".format(first_name, last_name))
 
 # You can also use the .format() function to modify the number of decimal places just as the % does.

@@ -23,23 +23,8 @@
     let basePath = '/';
 
     function computeBasePath() {
-        const docOptions = document.getElementById('documentation_options');
-        if (docOptions) {
-            const root = docOptions.getAttribute('data-url_root') || '/';
-            const url = new URL(root, window.location.href);
-            let path = url.pathname;
-            if (!path.endsWith('/')) {
-                path += '/';
-            }
-            return path;
-        }
-        const path = window.location.pathname;
-        const idx = path.lastIndexOf('/');
-        let base = idx >= 0 ? path.slice(0, idx + 1) : '/';
-        if (!base.endsWith('/')) {
-            base += '/';
-        }
-        return base || '/';
+        const root = document.documentElement.getAttribute('data-content_root') || './';
+        return new URL(root, window.location.href).pathname;
     }
 
     function buildDocUrl(relativePath = '') {
@@ -229,7 +214,7 @@
                         </div>
                     </div>
 
-                    <div class="skip-link">
+                    <div class="onboarding-skip">
                         <a href="#" id="skip-onboarding">Skip this and browse on my own</a>
                     </div>
                 </div>
@@ -472,7 +457,7 @@
         isHomepage() {
             return window.location.pathname.endsWith('/') ||
                    window.location.pathname.endsWith('index.html') ||
-                   window.location.pathname.endsWith('README.html');
+                   window.location.pathname === buildDocUrl('README.html');
         }
 
         showContinueButton(progress) {
@@ -655,7 +640,7 @@
         // Show onboarding modal on first visit (homepage only)
         if (window.location.pathname.endsWith('/') ||
             window.location.pathname.endsWith('index.html') ||
-            window.location.pathname.endsWith('README.html')) {
+            window.location.pathname === buildDocUrl('README.html')) {
             const modal = new OnboardingModal(tracker);
             // Show after a brief delay for better UX
             setTimeout(() => modal.show(), 500);

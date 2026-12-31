@@ -145,18 +145,6 @@ Navy:      #0D1B2A  (Navy)      ■  Professional text
    - Component library patterns
    - Responsive strategies
 
-4. **[ARCHITECTURE.md](ARCHITECTURE.md)**
-   - System architecture and design decisions
-   - Technical stack details
-   - Component structure
-   - Integration patterns
-
-5. **[QUICK_START.md](QUICK_START.md)**
-   - Daily operations guide
-   - Deployment instructions
-   - Common tasks
-   - Troubleshooting
-
 ### Specialized Guides
 
 - **AB_TESTING_STRATEGY.md** - A/B testing playbook

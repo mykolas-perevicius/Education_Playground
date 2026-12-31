@@ -7,7 +7,7 @@ and calculate the taxes owed
 
 # TODO: Section 1
 # Import the annual_interest and TAX_RATE constants from the file "interest.py" in
-# studentrepository/todos/1_basics
+# this folder
 
 # Ask a user how much they would like to invest with an input. Set it equal to a variable
 # named "investment".
@@ -27,3 +27,6 @@ and calculate the taxes owed
 
 # Print to the user the following output using f shorthand: "Your investment of {investment} is now worth
 # {new_value} and you owe {taxes} in taxes."
+
+if __name__ == "__main__":
+    print("Practice: open this file in your editor, complete each TODO and run it again.")

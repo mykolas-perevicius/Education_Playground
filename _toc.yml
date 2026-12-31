@@ -24,6 +24,8 @@ chapters:
         title: "4. Intro to AI and ML"
       - file: easy/05_computing_fundamentals
         title: "5. Computing Fundamentals"
+      - file: easy/06_project_ideas
+        title: "6. Project Ideas"
 
   # Medium Level
   - file: medium/README_MEDIUM
@@ -41,6 +43,8 @@ chapters:
         title: "5. Data Analysis with Pandas"
       - file: medium/06_algorithms_and_problem_solving
         title: "6. Algorithms and Problem Solving"
+      - file: medium/07_project_ideas
+        title: "7. Project Ideas"
 
   # Hard Level
   - file: hard/README_HARD

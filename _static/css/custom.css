@@ -741,18 +741,18 @@ tr:hover {
     margin-top: 24px;
 }
 
-.skip-link {
+.onboarding-skip {
     text-align: center;
     margin-top: 24px;
 }
 
-.skip-link a {
+.onboarding-skip a {
     color: var(--text-secondary);
     font-size: 14px;
     text-decoration: none;
 }
 
-.skip-link a:hover {
+.onboarding-skip a:hover {
     color: var(--text-primary);
     text-decoration: underline;
 }
@@ -1054,7 +1054,7 @@ tr:hover {
 /* Mobile-First Touch Optimization */
 @media (max-width: 768px) {
     /* Improved touch targets - iOS HIG recommends 44px minimum */
-    a, button, .btn,
+    button, .btn,
     .choice-card,
     .quick-nav-btn {
         min-height: 44px;
@@ -1155,7 +1155,7 @@ tr:hover {
         font-size: 16px;
     }
 
-    .btn {
+    .onboarding-modal .btn {
         width: 100%;
         text-align: center;
     }
@@ -1431,5 +1431,61 @@ img[src*="shields.io"] {
         animation-iteration-count: 1 !important;
         transition-duration: 0.01ms !important;
         scroll-behavior: auto !important;
+    }
+}
+
+@media (max-width: 768px) {
+    .bd-main .bd-content,
+    .bd-content > .bd-article-container {
+        min-width: 0;
+        padding: 0;
+    }
+
+    .bd-content .bd-article {
+        padding: 1rem;
+        overflow-wrap: anywhere;
+    }
+
+    .bd-article pre {
+        overflow-x: auto;
+        overflow-wrap: normal;
+    }
+
+    .onboarding-content {
+        max-width: 95vw;
+        padding: 3rem 1rem 1rem;
+        overflow-wrap: anywhere;
+    }
+
+    .bd-sidebar-primary.active {
+        left: 0 !important;
+        margin-left: 0 !important;
+        visibility: visible !important;
+        width: min(90vw, 320px);
+        padding-top: 4rem;
+        overflow-y: auto;
+    }
+
+    .bd-header-article {
+        padding-left: 3.5rem;
+    }
+}
+
+@media (max-width: 768px) {
+    .bd-article code, .bd-article code .pre {
+        white-space: normal;
+        overflow-wrap: anywhere;
+    }
+
+    .bd-article pre code {
+        white-space: pre;
+    }
+
+    .article-header-buttons {
+        flex-wrap: wrap;
+    }
+
+    #pst-skip-link:not(:focus-within) {
+        transform: translateY(-100%);
     }
 }

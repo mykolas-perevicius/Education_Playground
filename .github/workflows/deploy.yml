@@ -28,13 +28,12 @@ jobs:
 
     - name: Install dependencies
       run: |
-        pip install jupyter-book
+        pip install "jupyter-book<2"
         pip install ghp-import
-        pip install -r requirements.txt
 
     - name: Build CodeBridge Labs landing page
       run: |
-        if [ -d "codebridge-landing" ]; then
+        if [ -f "codebridge-landing/package.json" ]; then
           cd codebridge-landing
           # Check if already built
           if [ ! -d "out" ] || [ ! -f "out/index.html" ]; then
@@ -49,24 +48,13 @@ jobs:
       run: jupyter-book clean .
 
     - name: Build the book
-      run: |
-        # Build with error tolerance for now
-        jupyter-book build . || true
+      run: jupyter-book build .
 
     - name: Integrate landing page with Jupyter Book
       run: |
-        # Create playground subdirectory for Jupyter Book content
-        mkdir -p _build/html/playground
-
-        # Move Jupyter Book content to playground subdirectory
-        for file in _build/html/*.html _build/html/*.xml _build/html/*.json; do
-          [ -e "$file" ] && mv "$file" _build/html/playground/ || true
-        done
-
-        # Move directories to playground
-        for dir in _build/html/_*; do
-          [ -d "$dir" ] && mv "$dir" _build/html/playground/ || true
-        done
+        mv _build/html _build/playground
+        mkdir _build/html
+        mv _build/playground _build/html/
 
         # Copy CodeBridge landing page to root if it exists
         if [ -d "codebridge-landing/out" ]; then
