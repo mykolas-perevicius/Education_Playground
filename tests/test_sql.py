@@ -103,9 +103,13 @@ def test_sql_offline_and_stop(phone):
     page, root, _ = phone
     page.goto(root + "practice/index.html")
     page.locator("#switch").tap()
-    page.locator("#editor").fill(
-        "WITH RECURSIVE n(x) AS (VALUES(0) UNION ALL SELECT x+1 FROM n) SELECT sum(x) FROM n"
-    )
+    # Both paths have an editor. Wait for navigation before targeting the new one.
+    page.wait_for_url(root + SQL)
+    expect(page.locator("h1")).to_have_text("SQL from zero")
+    editor = page.get_by_role("textbox", name="SQL · SQLite")
+    query = "WITH RECURSIVE n(x) AS (VALUES(0) UNION ALL SELECT x+1 FROM n) SELECT sum(x) FROM n"
+    editor.fill(query)
+    expect(editor).to_have_value(query)
     page.locator("#run").tap()
     expect(page.locator("#feedback")).to_contain_text("Running.", timeout=65000)
     page.locator("#theme").tap()
