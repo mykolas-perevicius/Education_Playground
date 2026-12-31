@@ -1,4 +1,4 @@
-const sets = ['First outputs', 'Rules and patterns', 'Words and lists', 'Loops and fixes', 'Data and files', 'Objects and charts'];
+const sets = sqlMode ? ['Read the customer list', 'Summarize visits', 'Connect the tables', 'Change and inspect'] : ['First outputs', 'Rules and patterns', 'Words and lists', 'Loops and fixes', 'Data and files', 'Objects and charts'];
 const setIndex = i => Math.floor(i / 5);
 
 function buildPath() {
@@ -22,6 +22,7 @@ function buildPath() {
     panel.append(link);
     options.append(new Option(title, id));
   });
+  if (sqlMode) return;
   $('#quiz').onsubmit = event => {
     event.preventDefault();
     const data = new FormData(event.target);
@@ -45,6 +46,7 @@ function showSet(i, exercise) {
   const next = exercises[i + 1];
   $('#next').textContent = !next ? 'Review path ↑' :
     setIndex(i + 1) !== current ? 'Next set: ' + sets[current + 1] + ' →' : 'Next: ' + next.title + ' →';
+  if (sqlMode) return showShop(i, exercise);
   $('#data').hidden = !exercise.rows;
   const body = $('#data tbody');
   body.replaceChildren();

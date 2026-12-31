@@ -10,7 +10,7 @@ async function prepareOffline() {
     }
     offlineStatus();
   } catch {
-    document.querySelector('#offline').textContent = 'First Run downloads up to 14 MB. Offline storage unavailable.';
+    document.querySelector('#offline').textContent = 'First Run downloads up to ' + (sqlMode ? 15 : 14) + ' MB. Offline storage unavailable.';
   }
 }
 function offlineStatus() {
@@ -21,6 +21,6 @@ function offlineStatus() {
     if (event.data) document.querySelector('#offline').textContent = 'Ready offline · Practice saved on this device';
     channel.port1.close();
   };
-  controller.postMessage('offline-status', [channel.port2]);
+  controller.postMessage({type:'offline-status', sql:sqlMode}, [channel.port2]);
 }
 const prepared = prepareOffline();

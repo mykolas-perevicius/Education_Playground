@@ -1,7 +1,7 @@
 'use strict';
 const $ = selector => document.querySelector(selector);
 const editor = $('#editor');
-const key = 'python-practice-v1';
+const key = language.toLowerCase() + '-practice-v1';
 const drafts = new Map();
 let progress = {};
 let index = 0;
@@ -30,6 +30,7 @@ window.addEventListener('storage', event => {
 });
 
 const number = i => String(i + 1).padStart(2, '0');
+if (sqlMode) setupSql();
 buildPath();
 
 function updateProgress() {
@@ -72,6 +73,7 @@ function say(message, tone = '') {
 }
 
 function lineNumbers() {
+  if (sqlMode) return;
   const lines = $('#lines');
   lines.style.height = editor.clientHeight + 'px';
   const count = editor.value.split('\n').length;
@@ -92,6 +94,7 @@ function invalidate() {
   editor.removeAttribute('aria-invalid');
   editor.removeAttribute('aria-errormessage');
   $('#errorLine').hidden = $('#plot').hidden = true;
+  $('#results').replaceChildren();
   $('#output').hidden = true;
   $('#output').textContent = '';
   say('Press Run to see your output.');
@@ -103,14 +106,17 @@ function showExercise(focus = true) {
   const selected = exercises.findIndex(e => '#' + e.id === location.hash);
   index = Math.max(0, selected);
   const exercise = exercises[index];
-  const [track, lesson] = exercise.lesson.split('/');
+
   showSet(index, exercise);
   $('#choose').value = exercise.id;
   $('#step').textContent = 'Exercise ' + number(index) + ' / ' + exercises.length;
-  $('#lesson').href = '../' + exercise.lesson + '.html#practice-' + exercise.id;
-  $('#lesson').textContent = '← ' + (track === 'easy' ? 'Easy ' : 'Medium ') + lesson.slice(0, 2);
+  if (!sqlMode) {
+    const [track, lesson] = exercise.lesson.split('/');
+    $('#lesson').href = '../' + exercise.lesson + '.html#practice-' + exercise.id;
+    $('#lesson').textContent = '← ' + (track === 'easy' ? 'Easy ' : 'Medium ') + lesson.slice(0, 2);
+  }
   $('#title').textContent = exercise.title;
-  document.title = exercise.title + ' · Python practice';
+  document.title = exercise.title + ' · ' + $('h1').textContent;
   $('#goal').textContent = exercise.goal;
   editor.value = drafts.get(exercise.id) ?? exercise.starter;
   $('#hint').open = $('#answer').open = false;
@@ -174,18 +180,18 @@ function finish() {
   $('#stop').hidden = true;
   $('#run').hidden = false;
   $('#check').disabled = false;
-  $('#engine').textContent = 'Python in your browser';
+  $('#engine').textContent = language + ' in your browser';
   if (focused) $('#run').focus({preventScroll:true});
 }
-$('#stop').onclick = () => stop('Stopped. Check that your loop has a way to end, then run again.');
+$('#stop').onclick = () => stop(sqlMode ? 'Query stopped. Your next run starts fresh.' : 'Stopped. Check that your loop has a way to end, then run again.');
 
 function loadError() {
-  stop('Python could not load. Check your connection and press Run again.');
+  stop(language + ' could not load. Check your connection and press Run again.');
 }
 
 $('#run').onclick = async () => {
   if (!editor.value.trim()) {
-    say('Type some Python first. Open Hint if you need a starting point.');
+    say('Type some ' + language + ' first. Open Hint if you need a starting point.');
     return;
   }
   invalidate();
@@ -196,8 +202,8 @@ $('#run').onclick = async () => {
   $('#stop').hidden = false;
   $('#check').disabled = true;
   $('#stop').focus({preventScroll:true});
-  $('#engine').textContent = cold ? 'Loading Python…' : 'Starting…';
-  say(cold ? 'Loading Python. The first run may take a moment.' : 'Starting…');
+  $('#engine').textContent = cold ? 'Loading ' + language + '…' : 'Starting…';
+  say(cold ? 'Loading ' + language + '. The first run may take a moment.' : 'Starting…');
   // Create the worker *after* the page is controlled so its first imports are cached.
   if (cold) await Promise.race([prepared, new Promise(resolve => setTimeout(resolve, 5000))]);
   if (!running || generation !== runId) return;
@@ -218,11 +224,12 @@ $('#run').onclick = async () => {
       $('#engine').textContent = 'Running…';
       say('Running. Press Stop to interrupt.');
       clearTimeout(timer);
-      timer = setTimeout(() => stop('Stopped after 5 seconds. Does your loop have a way to end?'), 5000);
+      timer = setTimeout(() => stop(sqlMode ? 'Stopped after 5 seconds. Check your query.' : 'Stopped after 5 seconds. Does your loop have a way to end?'), 5000);
       return;
     }
     finish();
     result = data;
+    if (sqlMode) return showSqlResult(data);
     $('#output').hidden = Boolean(data.error || (data.bars && !data.output));
     $('#output').textContent = data.output || '(no output)';
     if (data.error) {
@@ -232,11 +239,18 @@ $('#run').onclick = async () => {
       say('Run finished. Press Check to review.');
     }
   };
-  current.postMessage({code:editor.value, tests:exercises[index].tests});
+  const task = exercises[index];
+  current.postMessage(sqlMode ? {code:editor.value, task, tables:shopTables(index)}
+    : {code:editor.value, tests:task.tests});
 };
 
 $('#check').onclick = () => {
   if (!result) return say('Press Run first so I can check your latest code.');
+  if (sqlMode) {
+    if (result.error || result.issue) return say(result.error || result.issue, 'error');
+    save('complete');
+    return say('Correct! ' + exercises[index].title + ' complete. ' + $('#count').textContent + '.', 'good');
+  }
   if (result.error) return markError(result);
   const exercise = exercises[index];
   const actual = result.output.replace(/\n+$/, '').split('\n');
@@ -269,7 +283,7 @@ $('#theme').onclick = () => {
 $('#download').onclick = () => {
   const link = document.createElement('a');
   link.href = URL.createObjectURL(new Blob([JSON.stringify(progress, null, 2)], {type:'application/json'}));
-  link.download = 'python-progress.json';
+  link.download = language.toLowerCase() + '-progress.json';
   link.click();
   setTimeout(() => URL.revokeObjectURL(link.href), 1000);
 };

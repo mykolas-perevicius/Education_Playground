@@ -34,6 +34,8 @@ Or jump straight in:
 
 <a href="practice/index.html">Practice Python in your browser — 30 short exercises, no installation needed</a>
 
+<a href="practice/index.html?path=sql">SQL from zero — 20 exercises in a bike repair shop</a>
+
 <div align="center">
 
 ### 🌟 **Complete Beginner?**
@@ -607,7 +609,7 @@ If you have questions or need help:
 
 ## Project Statistics
 
-The book links to **39 notebooks** and offers **30 browser exercises**.
+The book links to **39 notebooks** and offers **30 Python exercises** and **20 SQL exercises**.
 
 Run `python scripts/count_content.py` to count the notebooks in the table of contents and the exercises on the practice page.
 

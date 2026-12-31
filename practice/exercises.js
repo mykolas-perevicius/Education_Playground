@@ -1,4 +1,4 @@
-const exercises = [
+const pythonExercises = [
   {
     "id": "math",
     "title": "Math display",

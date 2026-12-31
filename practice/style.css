@@ -167,3 +167,27 @@ summary::before {
 details[open] > summary::before { transform:translateY(-2px) rotate(45deg) }
 #setup { padding:16px }
 #setup code { color:var(--mint) }
+
+#switch { display:inline-block; padding:8px 0; font-weight:650; font-size:14px }
+.sql #teaching { margin:8px 0 12px; color:var(--muted) }
+.sql #goal { font-weight:650 }
+#schema { border-block:1px solid var(--edge) }
+#schema summary { overflow-wrap:anywhere }
+#sqlRule { margin:12px 0; font-size:14px; color:var(--muted) }
+.sql #lines { display:none }
+.sql #editor { white-space:pre-wrap; overflow-wrap:anywhere; padding-inline:16px }
+.grid-scroll { margin:8px 0 14px; max-height:21rem; overflow:auto; border:1px solid var(--edge); border-radius:8px }
+.grid-scroll table { border-collapse:collapse; width:100%; font:14px/1.5 system-ui,sans-serif; text-align:left }
+.grid-scroll caption { font-weight:600; text-align:left; padding:8px; overflow-wrap:anywhere }
+.grid-scroll th { position:sticky; top:0; background:var(--selected); color:var(--purple) }
+.grid-scroll td, .grid-scroll th { padding:8px 10px; border-top:1px solid var(--edge); max-width:18rem; overflow-wrap:anywhere; white-space:pre-wrap }
+.grid-scroll tr:nth-child(even) { background:var(--bg) }
+.grid-scroll .special { font:italic 14px monospace; color:var(--muted) }
+.sql .console { padding:12px }
+@media(max-width:500px) {
+  .grid-scroll td, .grid-scroll th { padding:7px 5px; max-width:10rem; min-width:2rem }
+  .sql .intro img { width:64px }
+  .sql .workspace { margin-inline:-6px }
+  .sql .console { padding:10px 7px }
+  .sql #editor { padding-inline:10px }
+}

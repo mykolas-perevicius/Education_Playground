@@ -2,6 +2,7 @@
 
 import hashlib
 import io
+import json
 from pathlib import Path
 import shutil
 import tarfile
@@ -26,7 +27,12 @@ def publish(app, exception):
 
 def copy_practice(root, output, cache):
     target = output / "practice"
-    shutil.copytree(root / "practice", target, dirs_exist_ok=True)
+    shutil.copytree(
+        root / "practice",
+        target,
+        dirs_exist_ok=True,
+        ignore=shutil.ignore_patterns("__pycache__"),
+    )
     runtime = target / "runtime"
     runtime.mkdir(exist_ok=True)
     archive = cache / "pyodide-0.27.7.tgz"
@@ -41,6 +47,21 @@ def copy_practice(root, output, cache):
         for name in FILES:
             (runtime / name).write_bytes(package.extractfile("package/" + name).read())
 
+    # sqlite3 is an optional CPython module in the pinned Pyodide distribution.
+    package = json.loads((runtime / "pyodide-lock.json").read_text())["packages"][
+        "sqlite3"
+    ]
+    wheel = cache / package["file_name"]
+    if not wheel.exists():
+        with urlopen(
+            f"https://cdn.jsdelivr.net/pyodide/v0.27.7/full/{wheel.name}", timeout=60
+        ) as response:
+            wheel.write_bytes(response.read())
+    if hashlib.sha256(wheel.read_bytes()).hexdigest() != package["sha256"]:
+        wheel.unlink()
+        raise ValueError("Unexpected Pyodide sqlite3 checksum")
+    shutil.copyfile(wheel, runtime / wheel.name)
+
     index = target / "index.html"
     index.write_text(index.read_text().replace('data-built="no"', 'data-built="yes"'))
     # Change the service worker on every change to the practice bundle.
@@ -49,7 +70,11 @@ def copy_practice(root, output, cache):
         if path.is_file():
             digest.update(path.read_bytes())
     sw = target / "sw.js"
-    sw.write_text(sw.read_text().replace("BUILD_ID", digest.hexdigest()[:16]))
+    sw.write_text(
+        sw.read_text()
+        .replace("BUILD_ID", digest.hexdigest()[:16])
+        .replace("SQLITE_WHEEL", wheel.name)
+    )
 
 
 def setup(app):

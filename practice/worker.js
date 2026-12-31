@@ -1,11 +1,26 @@
 // Reuse the interpreter, but execute each submission with fresh globals.
 // Stop terminates the entire worker, including any Python code still running.
 let py;
+let sqlReady = false;
 self.onmessage = async ({data}) => {
   try {
     if (!py) {
       importScripts('runtime/pyodide.js');
       py = await loadPyodide({indexURL: new URL('runtime/', self.location.href).href});
+    }
+    if (data.task) {
+      if (!sqlReady) {
+        await py.loadPackage('sqlite3');
+        const response = await fetch('sql_engine.py');
+        if (!response.ok) throw new Error('SQL engine unavailable');
+        py.runPython(await response.text());
+        sqlReady = true;
+      }
+      postMessage({type:'ready'});
+      py.globals.set('submission', JSON.stringify(data));
+      const result = py.runPython('json.dumps(run_sql(json.loads(submission)))');
+      postMessage({type:'result', ...JSON.parse(result)});
+      return;
     }
     py.globals.set('source', data.code);
     py.globals.set('cases', JSON.stringify(data.tests || []));

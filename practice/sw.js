@@ -1,11 +1,13 @@
 // Only the practice directory is in scope. Never cache learner input or book traffic.
 const prefix = 'python-practice:' + self.registration.scope;
 const version = prefix + 'BUILD_ID';
-const shell = ['index.html', 'style.css', 'exercises.js', 'path.js', 'offline.js', 'practice.js', 'bot.svg', 'worker.js'];
+const shell = ['index.html', 'style.css', 'exercises.js', 'path.js', 'offline.js', 'practice.js', 'bot.svg', 'worker.js', 'sql.js', 'sql-ui.js', 'sql_engine.py'];
 const runtime = ['pyodide.js', 'pyodide.asm.js', 'pyodide.asm.wasm', 'pyodide-lock.json', 'python_stdlib.zip']
   .map(file => 'runtime/' + file);
 const absolute = path => new URL(path, self.registration.scope).href;
-const files = new Set([...shell, ...runtime].map(absolute));
+const core = [...shell, ...runtime].map(absolute);
+const sqlite = absolute('runtime/SQLITE_WHEEL');
+const files = new Set([...core, sqlite]);
 
 self.addEventListener('install', event => {
   event.waitUntil(caches.open(version).then(cache => cache.addAll(shell)));
@@ -21,7 +23,7 @@ self.addEventListener('activate', event => {
 });
 
 self.addEventListener('fetch', event => {
-  const path = event.request.url.split('#')[0];
+  const path = event.request.url.split(/[?#]/)[0];
   const url = path === self.registration.scope ? absolute('index.html') : path;
   if (!files.has(url) || event.request.method !== 'GET') return;
   event.respondWith((async () => {
@@ -37,10 +39,10 @@ self.addEventListener('fetch', event => {
 });
 
 self.addEventListener('message', event => {
-  if (event.data !== 'offline-status') return;
+  if (event.data?.type !== 'offline-status') return;
   event.waitUntil((async () => {
     const cache = await caches.open(version);
     const urls = new Set((await cache.keys()).map(request => request.url));
-    event.ports[0].postMessage([...files].every(url => urls.has(url)));
+    event.ports[0].postMessage(core.every(url => urls.has(url)) && (!event.data.sql || urls.has(sqlite)));
   })());
 });
